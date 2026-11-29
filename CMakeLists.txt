@@ -12,6 +12,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# No linker dependency files (ld's --dependency-file, which CMake 3.27+ uses
+# with Ninja). JUCE names the plugin's shared code "libLithium
+# LowChug_SharedCode.a", and ld writes that space unescaped, so Ninja read
+# it as two files that don't exist and relinked the standalone app, the
+# plugins and the tests (each a slow LTO link) on every build, changed or
+# not. Links still follow the libraries and objects CMake knows about.
+set(CMAKE_LINK_DEPENDS_USE_LINKER OFF)
+
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     # DSP code is unusably slow (and CPU numbers meaningless) in Debug.
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
