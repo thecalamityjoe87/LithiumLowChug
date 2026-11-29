@@ -82,7 +82,16 @@ target_compile_definitions(LithiumLowChug PUBLIC
     # No web browser or network code in the plugin.
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
-    JUCE_VST3_CAN_REPLACE_VST2=0)
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    # The standalone app's audio systems, beside JUCE's defaults (ALSA on
+    # Linux, WASAPI and DirectSound on Windows, Core Audio on macOS): JACK on
+    # Linux (PipeWire's JACK support too; JUCE loads libjack at runtime, so
+    # only its headers are needed to build), and ASIO on Windows, for an
+    # interface's own ASIO driver or ASIO4ALL (JUCE comes with the ASIO SDK's
+    # headers, under the GPLv3). Without JUCE_JACK, StandaloneAudio.cpp's
+    # createAudioIODeviceType_JACK() gives nothing and JACK isn't offered.
+    $<$<PLATFORM_ID:Linux>:JUCE_JACK=1>
+    $<$<PLATFORM_ID:Windows>:JUCE_ASIO=1>)
 
 target_link_libraries(LithiumLowChug
     PRIVATE

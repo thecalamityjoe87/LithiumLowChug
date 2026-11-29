@@ -58,7 +58,7 @@ Then open Lithium LowChug: in your DAW, rescan plugins and add it to a guitar tr
 
 In a DAW, put LowChug first on the guitar track, before the amp sim, so the amp sees the lower tuning. It reports its latency to the host, so the track stays in time; Bypass keeps that delay, so switching it never shifts the guitar in time.
 
-The standalone app takes a mono input and plays the result on both outputs. Choose your guitar's input under Options › Audio/MIDI Settings. On Linux it can open your interface directly through ALSA, or through JACK (PipeWire's `pw-jack` works). Its settings are kept in `~/.config/Lithium LowChug.settings` on Linux.
+The standalone app takes a mono input and plays the result on both outputs. Choose your guitar's input under Options › Audio/MIDI Settings. On Linux it can open your interface directly through ALSA, or through JACK (PipeWire's `pw-jack` works). On Windows it offers WASAPI, DirectSound and ASIO: your interface's own ASIO driver, or ASIO4ALL, for the lowest latency. Its settings are kept in `~/.config/Lithium LowChug.settings` on Linux.
 
 ## License and credits
 
