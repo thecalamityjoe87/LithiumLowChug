@@ -102,7 +102,7 @@ The script just runs `cmake --preset <name>` and `cmake --build --preset <name>`
 
 Plain CMake works too (`cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release`, then `cmake --build build/release`); a folder configured that way keeps its dependencies inside it. If you later switch such a folder to the presets, delete its `vst3_helpers` folder once: JUCE's VST3 manifest helper caches the old JUCE path there.
 
-Plugins end up in `build/release/src/plugin/LithiumLowChug_artefacts/Release/`, and the standalone app is `Standalone/Lithium LowChug` in there. Configuring with `-DLOWCHUG_COPY_PLUGINS=ON` also copies the plugins into your user plugin folders (on Linux `~/.vst3/Lithium LowChug.vst3` and `~/.lv2/Lithium LowChug.lv2`).
+Plugins end up in `build/release/LithiumLowChug_artefacts/Release/`, and the standalone app is `Standalone/Lithium LowChug` in there. Configuring with `-DLOWCHUG_COPY_PLUGINS=ON` also copies the plugins into your user plugin folders (on Linux `~/.vst3/Lithium LowChug.vst3` and `~/.lv2/Lithium LowChug.lv2`).
 
 | Option | Default | Builds |
 |---|---|---|
@@ -139,7 +139,7 @@ ctest --test-dir build/release --output-on-failure
 build/release/tests/lowchug-dsp-tests                  # the DSP core, no JUCE: pitch, latency, clicks, quality
 build/release/tests/lowchug-dsp-checked-tests          # the DSP code with bounds checks on, under hostile input
 build/release/tests/lowchug-plugin-tests               # the JUCE processor, presets, state, threading and editor
-build/release/tests/lowchug-installer-tests_artefacts/Release/lowchug-installer-tests   # Linux installer: install, update, remove in a scratch home
+build/release/lowchug-installer-tests_artefacts/Release/lowchug-installer-tests   # Linux installer: install, update, remove in a scratch home
 LOWCHUG_SNAPSHOT_DIR=/tmp build/release/tests/lowchug-plugin-tests   # also saves PNG snapshots of the editor
 build/release/tools/profile/lowchug-profile            # average CPU and worst blocks
 build/release/tools/profile/lowchug-profile-stages     # where the time goes

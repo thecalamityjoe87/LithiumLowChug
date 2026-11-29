@@ -15,7 +15,7 @@ out="$root/assets/icon"
 cd "$root"
 cmake --preset "$preset"
 cmake --build --preset "$preset" --target lowchug-icongen
-"$root/build/$preset/tools/icongen/lowchug-icongen_artefacts/$config/lowchug-icongen" "$out"
+"$root/build/$preset/lowchug-icongen_artefacts/$config/lowchug-icongen" "$out"
 
 cd "$out"
 

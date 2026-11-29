@@ -23,7 +23,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 
 $configuration = if ($Preset -eq "release") { "Release" } else { "Debug" }
 $Build = Join-Path $Root "build\$Preset"
-$Artifacts = Join-Path $Build "src\plugin\LithiumLowChug_artefacts\$configuration"
+$Artifacts = Join-Path $Build "LithiumLowChug_artefacts\$configuration"
 if (-not (Test-Path $Artifacts -PathType Container)) {
     throw "Build artifacts not found: $Artifacts"
 }

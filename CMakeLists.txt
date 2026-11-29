@@ -54,12 +54,16 @@ include(cmake/Dependencies.cmake)
 # (e.g. as a built-in effect in a DAW) without the plugin wrapper.
 add_subdirectory(src/dsp)
 
+# The JUCE targets are included here, not added as subdirectories: JUCE puts
+# each one's <target>_artefacts folder in the build folder of the CMakeLists
+# that creates it, so this puts them all at the top of build/<preset>/, the
+# same as Lithium Drums (build/release/LithiumLowChug_artefacts/Release/...).
 if(LOWCHUG_BUILD_PLUGIN)
-    add_subdirectory(src/plugin)
+    include(src/plugin/Plugin.cmake)
 
     # The graphical installer in the Linux download (scripts/package.sh).
     if(UNIX AND NOT APPLE)
-        add_subdirectory(tools/installer)
+        include(tools/installer/Installer.cmake)
     endif()
 endif()
 
@@ -69,11 +73,16 @@ if(LOWCHUG_BUILD_TOOLS)
 
     # Draws the icon and installer artwork; uses JUCE, so needs the plugin build.
     if(LOWCHUG_BUILD_PLUGIN)
-        add_subdirectory(tools/icongen)
+        include(tools/icongen/IconGen.cmake)
     endif()
 endif()
 
 if(LOWCHUG_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
+
+    # The Linux installer's tests, a JUCE console app (see above).
+    if(LOWCHUG_BUILD_PLUGIN AND UNIX AND NOT APPLE)
+        include(tests/InstallerTests.cmake)
+    endif()
 endif()

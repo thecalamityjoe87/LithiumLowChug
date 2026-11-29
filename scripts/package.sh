@@ -33,7 +33,7 @@ esac
 "$root_dir/scripts/build.sh" "$preset"
 
 build="$root_dir/build/$preset"
-artefacts="$build/src/plugin/LithiumLowChug_artefacts/$config"
+artefacts="$build/LithiumLowChug_artefacts/$config"
 if [[ ! -d "$artefacts" ]]; then
     echo "Build artifacts not found: $artefacts" >&2
     exit 1
@@ -75,7 +75,7 @@ if [[ "$platform" == linux-* ]]; then
         copy_required "$root_dir/assets/icon/icon-$size.png" "$files/icons/"
     done
 
-    copy_required "$build/tools/installer/LithiumLowChugInstaller_artefacts/$config/Install Lithium LowChug" "$staging/"
+    copy_required "$build/LithiumLowChugInstaller_artefacts/$config/Install Lithium LowChug" "$staging/"
     cp "$root_dir/LICENSE" "$staging/"
     cat > "$staging/README.txt" <<EOF
 Lithium LowChug $version, by Isaac Joseph (Calamity Audio)

@@ -26,4 +26,4 @@ try {
 }
 
 Write-Host ""
-Write-Host "Built into build\$Preset\src\plugin\LithiumLowChug_artefacts\"
+Write-Host "Built into build\$Preset\LithiumLowChug_artefacts\"

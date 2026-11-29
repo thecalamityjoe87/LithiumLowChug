@@ -13,4 +13,4 @@ cmake --preset "$preset"
 cmake --build --preset "$preset" "$@"
 
 echo
-echo "Built into build/$preset/src/plugin/LithiumLowChug_artefacts/"
+echo "Built into build/$preset/LithiumLowChug_artefacts/"
