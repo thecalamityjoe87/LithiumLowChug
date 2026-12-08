@@ -47,8 +47,8 @@ The header's preset box holds the factory presets: Eb, D, C#, C and B Standard, 
 Download the installer for your system from the [Releases](../../releases) page:
 
 - **Linux:** unpack the `.tar.gz` and double-click "Install Lithium LowChug". It installs into your home folder (no password) and adds Lithium LowChug to your app menu. Run it again to update or remove it.
-- **Windows:** run `LithiumLowChug-<version>-windows-setup.exe`.
-- **macOS:** open `LithiumLowChug-<version>-macos.pkg` (Apple silicon and Intel, macOS 11 or later).
+- **Windows:** run `Lithium_LowChug-<version>-windows-x86_64-setup.exe`.
+- **macOS:** open `Lithium_LowChug-<version>-macos-universal.pkg` (Apple silicon and Intel, macOS 11 or later).
 
 Each installer lets you pick the standalone app and the plugin formats. The installers aren't signed yet, so Windows may show a SmartScreen warning ("More info", then "Run anyway") and macOS may refuse to open it as coming from an unidentified developer (allow it under System Settings › Privacy & Security, Open Anyway).
 
@@ -122,13 +122,13 @@ Each system gets a graphical installer, the same as Lithium Drums', that shows t
 
 | System | Installer | Built by | Installs to |
 |---|---|---|---|
-| Linux | `LithiumLowChug-<version>-linux-x86_64.tar.gz`: unpack, double-click "Install Lithium LowChug" (its own window, `tools/installer/`) | `scripts/package.sh` | the home folder, no password: `~/.vst3`, `~/.lv2`, `~/.local/lib/lithium-lowchug` plus an app-menu entry |
-| Windows | `LithiumLowChug-<version>-windows-setup.exe` (Inno Setup, `packaging/windows/LithiumLowChug.iss`) and a `.zip` | `scripts/package.ps1` (needs Inno Setup 6 or 7) | `Program Files`, `Common Files\VST3`, `Common Files\LV2` |
-| macOS | `LithiumLowChug-<version>-macos.pkg` (the Installer app, `packaging/macos/`) and a `.zip` | `scripts/package.sh` | `/Applications`, `/Library/Audio/Plug-Ins/{VST3,LV2,Components}` |
+| Linux | `Lithium_LowChug-<version>-linux-x86_64.tar.gz`: unpack, double-click "Install Lithium LowChug" (its own window, `tools/installer/`) | `scripts/package.sh` | the home folder, no password: `~/.vst3`, `~/.lv2`, `~/.local/lib/lithium-lowchug` plus an app-menu entry |
+| Windows | `Lithium_LowChug-<version>-windows-x86_64-setup.exe` (Inno Setup, `packaging/windows/LithiumLowChug.iss`) and a `.zip` | `scripts/package.ps1` (needs Inno Setup 6 or 7) | `Program Files`, `Common Files\VST3`, `Common Files\LV2` |
+| macOS | `Lithium_LowChug-<version>-macos-universal.pkg` (the Installer app, `packaging/macos/`) and a `.zip` | `scripts/package.sh` | `/Applications`, `/Library/Audio/Plug-Ins/{VST3,LV2,Components}` |
 
 `scripts/package.sh release dist` builds the release preset and writes the package to `dist/`. Running the Linux installer again offers Update and Remove; Remove deletes only what it installed (it keeps a list in `~/.local/lib/lithium-lowchug/install.json`). It also runs from a terminal: `./"Install Lithium LowChug" --install [standalone,vst3,lv2]` (or `--remove`). `LITHIUM_INSTALLER_PAYLOAD=<folder>` makes it install from another payload folder, for testing.
 
-`.github/workflows/release.yml` builds all three on GitHub's machines: run it from the Actions tab (Release › Run workflow) to get the packages as the run's artifacts, or push a version tag (`v0.6.0`) to also get a draft release with them attached. The Linux build runs on Ubuntu 22.04, so it works with older glibc versions; the macOS build is universal (arm64 and x86_64, macOS 11 or later). Unsigned, Windows shows a SmartScreen warning and macOS an "unidentified developer" one; the workflow's comments list the secrets that turn on macOS signing and notarization (an Apple Developer account).
+`.github/workflows/release.yml` builds all three on GitHub's machines: run it from the Actions tab (Release builds › Run workflow) to get the packages as the run's artifacts, or push a version tag (`v0.6.0`) to also get a draft release with them attached. The Linux build runs on Ubuntu 22.04, so it works with older glibc versions; the macOS build is universal (arm64 and x86_64, macOS 11 or later). Unsigned, Windows shows a SmartScreen warning and macOS an "unidentified developer" one; the workflow's comments list the secrets that turn on macOS signing and notarization (an Apple Developer account).
 
 The icon and the installers' artwork (`assets/icon/`) are drawn from the logo code (`src/ui/Logo.cpp`: a guitar pick with a flat sign cut out of it); after changing it, run `scripts/make-icons.sh` (needs ImageMagick 7).
 

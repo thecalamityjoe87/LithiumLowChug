@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the macOS installer, LithiumLowChug-<version>-macos.pkg, from a
+# Builds the macOS installer, Lithium_LowChug-<version>-macos-universal.pkg, from a
 # build's artifacts. Run by scripts/package.sh on macOS; needs Xcode's
 # command-line tools (pkgbuild, productbuild).
 #
@@ -79,7 +79,7 @@ else
 fi
 
 mkdir -p "$output_dir"
-pkg="$output_dir/LithiumLowChug-$version-macos.pkg"
+pkg="$output_dir/Lithium_LowChug-$version-macos-universal.pkg"
 sign_args=()
 [[ -n "${LITHIUM_SIGN_INSTALLER:-}" ]] && sign_args=(--sign "$LITHIUM_SIGN_INSTALLER" --timestamp)
 

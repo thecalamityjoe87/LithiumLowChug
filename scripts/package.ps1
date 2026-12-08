@@ -1,8 +1,8 @@
 # Usage: scripts/package.ps1 [-Preset debug|release] [-OutputDirectory dist] [-NoInstaller]
 #
 # Builds, then creates in the output folder:
-#   LithiumLowChug-<version>-windows-setup.exe   the graphical installer (needs Inno Setup 6 or 7)
-#   LithiumLowChug-<version>-windows-x64.zip     the same files, for installing by hand
+#   Lithium_LowChug-<version>-windows-x86_64-setup.exe   the graphical installer (needs Inno Setup 6 or 7)
+#   Lithium_LowChug-<version>-windows-x86_64.zip         the same files, for installing by hand
 [CmdletBinding()]
 param(
     [ValidateSet("debug", "release")]
@@ -33,7 +33,8 @@ if (-not (Test-Path $Artifacts -PathType Container)) {
 $Deps = Join-Path $Root "build\_deps"
 if (-not (Test-Path (Join-Path $Deps "juce-src"))) { $Deps = Join-Path $Build "_deps" }
 
-$PackageName = "LithiumLowChug-$Version-windows-$env:PROCESSOR_ARCHITECTURE".ToLowerInvariant()
+# The installer only installs on 64-bit Windows (ArchitecturesAllowed in the .iss).
+$PackageName = "Lithium_LowChug-$Version-windows-x86_64"
 $Output = Join-Path $Root $OutputDirectory
 $Staging = Join-Path $Output $PackageName
 $Archive = "$Staging.zip"
