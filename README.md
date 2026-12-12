@@ -6,7 +6,7 @@
 
 ![The editor: the tuning you play in and the tuning you hear, the YOU HEAR card with the input and output spectra, and the Fine, Tight, Mix and Output knobs](docs/images/editor.png)
 
-VST3, LV2, AU and a standalone app · Linux, Windows and macOS · Version 0.6.0 · Free software, [GNU AGPLv3](LICENSE)
+VST3, LV2, AU and a standalone app · Linux, Windows and macOS · Version 0.6.1 · Free software, [GNU AGPLv3](LICENSE)
 
 By Isaac Joseph ([Calamity Audio](https://github.com/thecalamityjoe87)). Part of the Lithium family, with Lithium Drums and Lithium Studio.
 
@@ -128,7 +128,7 @@ Each system gets a graphical installer, the same as Lithium Drums', that shows t
 
 `scripts/package.sh release dist` builds the release preset and writes the package to `dist/`. Running the Linux installer again offers Update and Remove; Remove deletes only what it installed (it keeps a list in `~/.local/lib/lithium-lowchug/install.json`). It also runs from a terminal: `./"Install Lithium LowChug" --install [standalone,vst3,lv2]` (or `--remove`). `LITHIUM_INSTALLER_PAYLOAD=<folder>` makes it install from another payload folder, for testing.
 
-`.github/workflows/release.yml` builds all three on GitHub's machines: run it from the Actions tab (Release builds › Run workflow) to get the packages as the run's artifacts, or push a version tag (`v0.6.0`) to also get a draft release with them attached. The Linux build runs on Ubuntu 22.04, so it works with older glibc versions; the macOS build is universal (arm64 and x86_64, macOS 11 or later). Unsigned, Windows shows a SmartScreen warning and macOS an "unidentified developer" one; the workflow's comments list the secrets that turn on macOS signing and notarization (an Apple Developer account).
+`.github/workflows/release.yml` builds all three on GitHub's machines: run it from the Actions tab (Release builds › Run workflow) to get the packages as the run's artifacts, or push a version tag (`v0.6.1`) to also get a draft release with them attached. The Linux build runs on Ubuntu 22.04, so it works with older glibc versions; the macOS build is universal (arm64 and x86_64, macOS 11 or later). Unsigned, Windows shows a SmartScreen warning and macOS an "unidentified developer" one; the workflow's comments list the secrets that turn on macOS signing and notarization (an Apple Developer account).
 
 The icon and the installers' artwork (`assets/icon/`) are drawn from the logo code (`src/ui/Logo.cpp`: a guitar pick with a flat sign cut out of it); after changing it, run `scripts/make-icons.sh` (needs ImageMagick 7).
 

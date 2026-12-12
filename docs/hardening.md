@@ -37,23 +37,31 @@ Measured with the profiler, which runs the whole effect (`dsp::Detuner`, as the 
 
 One engine change came out of this. The phase advance that gives each partial's true frequency was computed with an `atan2` for every bin of every frame (2048 in Live, 4096 in Studio), though only peak bins use it. It is now computed once per peak. The quality tables of the engine evaluation are identical to the last digit, and the engines cost 20 to 25 % less (harness, back to back: Live 2.46 → 1.95 %, Studio 4.03 → 3.03 %, mono).
 
+**Version 0.6.1: plain complex arithmetic.** Live could cause xruns at small buffers in a DAW, and switching to Studio helped. The reason is in the worst-block section below: Live does a whole frame's work in one block, so any slow moment of the machine during that block (a clock dip under the power-saving governor, an interrupt) lands on all of it. By default GCC and Clang follow C99 Annex G for `std::complex`: every multiply checks its result for NaN and, if so, calls `__mulsc3` to recover infinities. That check kept the per-bin loops (region shifting, the partial model's lobes) from being vectorized. The engine is now built with `-fcx-limited-range` (`lowchug_use_plain_complex_math` in `src/dsp/CMakeLists.txt`, applied to the plugin's library and to the profiler's and checked tests' copies). The engine never has an infinity to recover (non-finite input is zeroed on the way in), and for finite values the formula is the same, so the output is bit-identical: compared over the corpus at 44.1, 48 and 96 kHz, both modes, with Formant, Tight, mode switches and odd block sizes. Measured back to back:
+
+- region shifting: 45 → 5 µs per frame (Live, true stereo), about 10x faster;
+- a whole Live frame, the block that carries it: 99th percentile 196 → 146 µs (true stereo, 32-sample blocks);
+- average CPU, Formant on: Live 1.99 → 1.65 % mono and 2.90 → 2.22 % true stereo; Studio 3.50 → 3.04 % mono and 5.87 → 4.81 % true stereo.
+
+The tables below are from 0.6.1.
+
 ### Average CPU, 48 kHz, 128-sample blocks
 
-**Live stays under the ~3 % budget: 2.10 % mono with Formant on.**
+**Live stays under the ~3 % budget: 1.65 % mono with Formant on.**
 
 | Mode | Formant | mono | stereo, identical channels | true stereo |
 |---|---|---|---|---|
-| Live | off | 1.97 % | 1.99 % | 2.96 % |
-| Live | on | 2.10 % | 2.12 % | 3.10 % |
-| Studio | off | 3.46 % | 3.50 % | 5.98 % |
-| Studio | on | 3.72 % | 3.75 % | 6.24 % |
+| Live | off | 1.53 % | 1.55 % | 2.11 % |
+| Live | on | 1.65 % | 1.66 % | 2.22 % |
+| Studio | off | 2.67 % | 2.73 % | 4.61 % |
+| Studio | on | 3.04 % | 3.06 % | 4.81 % |
 
 ### Other sample rates (mono, Formant on)
 
 | Mode | 44.1 kHz | 48 kHz | 96 kHz |
 |---|---|---|---|
-| Live | 1.93 % | 2.14 % | 4.14 % |
-| Studio | 3.37 % | 3.75 % | 7.19 % |
+| Live | 1.48 % | 1.67 % | 3.35 % |
+| Studio | 2.60 % | 2.88 % | 5.52 % |
 
 The FFT sizes double at 88.2 kHz and above (to keep the windows the same length in milliseconds), so CPU roughly doubles at 96 kHz.
 
@@ -63,18 +71,20 @@ The slowest single block of the whole corpus, as a share of the time that block 
 
 | Mode | Channels | 128 | 64 | 32 |
 |---|---|---|---|---|
-| Live | mono | 7 % | 13 % | 27 % |
-| Live | true stereo | 9 % | 19 % | 36 % |
-| Studio | mono | 6 % | 12 % | 24 % |
-| Studio | true stereo | 12 % | 12 % | 23 % |
+| Live | mono | 5 % | 11 % | 23 % |
+| Live | true stereo | 11 % | 17 % | 34 % |
+| Studio | mono | 9 % | 12 % | 16 % |
+| Studio | true stereo | 13 % | 18 % | 25 % |
 
 Live does each frame's work in the block where the frame completes (one frame every 256 samples), so at small buffers the worst block is a frame's whole cost. Studio spreads each frame over the following hop (split computation), so its worst block grows less as buffers shrink. These figures vary by a few points between runs.
+
+For 0.6.1 these are the best of two profiler runs (ten tries per cell), on a busier desktop than in milestone 5 (load average 3 to 4). A single slowest block is set by the machine's interruptions as much as by the plugin, so these maxima came out close to milestone 5's even though each frame now costs about a quarter less; the 99th-percentile block, which the machine disturbs far less, shows the change (above).
 
 While switching modes, the incoming engine warms up for about a quarter of a second and both engines run. This is the heaviest the plugin gets:
 
 | 128 | 64 | 32 | average CPU |
 |---|---|---|---|
-| 21 % | 27 % | 43 % | 6.47 % |
+| 21 % | 35 % | 53 % | 4.82 % |
 
 ### Where the time goes
 
@@ -82,23 +92,23 @@ Exclusive time per stage (nested stages aren't counted twice), Formant on, 48 kH
 
 Each cell: % of one core (share of that configuration's total).
 
-| Stage | Live, mono (2.16 %) | Studio, mono (3.79 %) | Live, true stereo (3.20 %) | Studio, true stereo (6.29 %) |
+| Stage | Live, mono (1.76 %) | Studio, mono (2.98 %) | Live, true stereo (2.31 %) | Studio, true stereo (4.81 %) |
 |---|---|---|---|---|
-| Detuner (delays, Tight, mix) | 0.06 % (2.6 %) | 0.06 % (1.6 %) | 0.09 % (2.9 %) | 0.10 % (1.5 %) |
-| buffering, windowing | 0.05 % (2.2 %) | 0.08 % (2.2 %) | 0.08 % (2.6 %) | 0.15 % (2.4 %) |
-| onset detector | 0.03 % (1.6 %) | 0.03 % (0.9 %) | 0.04 % (1.2 %) | 0.04 % (0.6 %) |
-| forward FFT | 0.19 % (9.0 %) | 0.84 % (22.2 %) | 0.37 % (11.7 %) | 1.50 % (23.9 %) |
-| analysis (peaks, regions) | 0.26 % (12.0 %) | 0.49 % (12.8 %) | 0.27 % (8.3 %) | 0.50 % (7.9 %) |
-| formant envelope | 0.11 % (5.0 %) | 0.22 % (5.7 %) | 0.11 % (3.4 %) | 0.22 % (3.4 %) |
-| partial model | 0.81 % (37.7 %) | 0.43 % (11.5 %) | 0.95 % (29.6 %) | 0.57 % (9.1 %) |
-| region shifting | 0.44 % (20.6 %) | 0.91 % (23.9 %) | 0.90 % (28.1 %) | 1.82 % (28.9 %) |
-| inverse FFT | 0.19 % (8.9 %) | 0.71 % (18.8 %) | 0.37 % (11.6 %) | 1.36 % (21.6 %) |
-| overlap-add | 0.01 % (0.4 %) | 0.02 % (0.5 %) | 0.02 % (0.6 %) | 0.04 % (0.6 %) |
+| Detuner (delays, Tight, mix) | 0.06 % (3.3 %) | 0.06 % (2.0 %) | 0.09 % (4.0 %) | 0.10 % (2.0 %) |
+| buffering, windowing | 0.05 % (2.8 %) | 0.09 % (2.9 %) | 0.08 % (3.6 %) | 0.16 % (3.3 %) |
+| onset detector | 0.04 % (2.1 %) | 0.04 % (1.2 %) | 0.04 % (1.6 %) | 0.04 % (0.8 %) |
+| forward FFT | 0.20 % (11.3 %) | 0.86 % (28.9 %) | 0.37 % (16.1 %) | 1.65 % (34.3 %) |
+| analysis (peaks, regions) | 0.27 % (15.1 %) | 0.49 % (16.3 %) | 0.27 % (11.5 %) | 0.51 % (10.6 %) |
+| formant envelope | 0.11 % (6.2 %) | 0.22 % (7.2 %) | 0.11 % (4.7 %) | 0.22 % (4.5 %) |
+| partial model | 0.78 % (44.4 %) | 0.41 % (13.6 %) | 0.86 % (37.3 %) | 0.53 % (10.9 %) |
+| region shifting | 0.05 % (3.1 %) | 0.10 % (3.5 %) | 0.10 % (4.5 %) | 0.21 % (4.3 %) |
+| inverse FFT | 0.20 % (11.2 %) | 0.71 % (23.9 %) | 0.37 % (16.0 %) | 1.37 % (28.5 %) |
+| overlap-add | 0.01 % (0.5 %) | 0.02 % (0.6 %) | 0.02 % (0.8 %) | 0.04 % (0.8 %) |
 
-- **Live:** the partial model is the largest single cost: up to 48 low partials, with their overlaps solved and their lobes drawn twice per channel per frame. Then region shifting, then the two FFTs.
-- **Studio:** the 8192-point FFTs (forward and inverse) take about 40 %, and region shifting most of the rest. Studio has the same hop as Live (256 samples, so the same number of frames per second) but twice the bins per frame: per-bin work like region shifting costs about twice Live's, and the FFTs about four times (bigger transforms, and out of the fastest cache). The partial model costs less than in Live: it covers partials below bin 128, which is 1.5 kHz in Live but 750 Hz in Studio, so Studio models fewer partials, and its coupling work grows with the square of their number.
+- **Live:** the partial model is the largest single cost: up to 48 low partials, with their overlaps solved and their lobes drawn twice per channel per frame. Then the two FFTs and the analysis. Region shifting, second before 0.6.1 (about a quarter of the total), is now 3 to 5 %.
+- **Studio:** the 8192-point FFTs (forward and inverse) take 53 to 63 %, and the analysis and partial model most of the rest. Studio has the same hop as Live (256 samples, so the same number of frames per second) but twice the bins per frame: per-bin work like the analysis and region shifting costs about twice Live's, and the FFTs about four times (bigger transforms, and out of the fastest cache). The partial model costs less than in Live: it covers partials below bin 128, which is 1.5 kHz in Live but 750 Hz in Studio, so Studio models fewer partials, and its coupling work grows with the square of their number.
 - **True stereo** adds a forward FFT, region shifting, the partial model's lobes and an inverse FFT per extra channel. The analysis is shared: all channels are analyzed once, from their average.
-- The Detuner around the engines (dry delays, Tight's filters, mix, gain, mode crossfade), the onset detector and buffering are 5 to 7 % together.
+- The Detuner around the engines (dry delays, Tight's filters, mix, gain, mode crossfade), the onset detector and buffering are 6 to 9 % together.
 
 ## Tests
 

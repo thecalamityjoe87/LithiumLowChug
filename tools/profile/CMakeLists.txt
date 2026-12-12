@@ -14,6 +14,7 @@ target_include_directories(lowchug_dsp_profiled PUBLIC ${PROJECT_SOURCE_DIR}/src
 target_link_libraries(lowchug_dsp_profiled PRIVATE signalsmith-linear)
 target_compile_definitions(lowchug_dsp_profiled PUBLIC LOWCHUG_PROFILE=1)
 target_compile_features(lowchug_dsp_profiled PUBLIC cxx_std_20)
+lowchug_use_plain_complex_math(lowchug_dsp_profiled) # as the shipping library (src/dsp/CMakeLists.txt)
 
 add_executable(lowchug-profile-stages main.cpp)
 target_link_libraries(lowchug-profile-stages PRIVATE lowchug_dsp_profiled)

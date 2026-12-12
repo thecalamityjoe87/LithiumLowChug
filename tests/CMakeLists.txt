@@ -16,6 +16,7 @@ target_link_libraries(lowchug-dsp-checked-tests PRIVATE signalsmith-linear)
 target_compile_definitions(lowchug-dsp-checked-tests PRIVATE
     _GLIBCXX_ASSERTIONS                                     # libstdc++ (GCC)
     _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE) # libc++ (Clang, macOS)
+lowchug_use_plain_complex_math(lowchug-dsp-checked-tests) # as the shipping library (src/dsp/CMakeLists.txt)
 add_test(NAME dsp-checked COMMAND lowchug-dsp-checked-tests)
 
 # Plugin tests: instantiate the real processor through JUCE.

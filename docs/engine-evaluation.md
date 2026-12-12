@@ -122,6 +122,10 @@ Hardening; details in [hardening.md](hardening.md). Two engine changes, both mea
 
 The harness's "Envelope (-5 st)" latency column (a cross-correlation of onset envelopes, which the onset mask's reshaped attacks threw off: it read 37 ms for Live) is replaced by "Impulse (-5 st)", the peak of a shifted impulse: 21.1 ms for Live and 47.8 ms for Studio, against 21.3 and 48.0 ms reported (the shifted partials no longer peak at quite the same instant).
 
+## Version 0.6.1 update
+
+- **Plain complex arithmetic.** The engine is now compiled with `-fcx-limited-range`, so its `std::complex` multiplies no longer check every result for NaN (C99 Annex G), and its per-bin loops vectorize. The output is bit-identical, so every table in this report stands; each frame costs about a quarter less (region shifting about 10x less). Details and measurements in [hardening.md](hardening.md#cpu).
+
 ## Open issues for later milestones
 
 1. **Pick attack (fixed in milestone 3, see above).** Our PV shows some treble smear after each pick, and an attack peak above 2 kHz that is 6 to 16 dB hotter than ideal. The cause: each spectral region's phase advances independently from frame to frame. That is correct for sustained partials, but it scatters the energy of an attack that is still inside the long analysis window. The current transient phase reset helps the attack frame only. Signalsmith avoids this by also predicting phase across frequency. Planned fix: propagate phase across frequency at onsets (in the style of phase-gradient heap integration), and consider splitting Studio into a long window for the lows and a short one for the highs.
